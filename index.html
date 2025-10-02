@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simplified Project Management Tool</title>
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Login Section -->
+  <div id="login-section" class="container">
+    <div class="card p-4 shadow-sm" style="max-width: 400px; width: 100%;">
+      <h4 class="mb-3 text-center">Login</h4>
+      <form id="login-form">
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <input type="text" id="username" class="form-control" required placeholder="Enter your name">
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Section -->
+  <div id="app-section">
+    <nav class="navbar navbar-expand bg-white border-bottom mb-3">
+      <div class="container">
+        <span class="navbar-brand mb-0 h1">PM Tool — Simplified</span>
+        <div class="ms-auto d-flex align-items-center">
+          <div class="me-3 small text-muted">Logged in as <span id="current-user"></span></div>
+          <button id="logout-btn" class="btn btn-sm btn-outline-danger">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="row g-3">
+        <!-- Left Panel -->
+        <div class="col-lg-4">
+          <!-- Task Form -->
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Create task</h5>
+              <form id="task-form" autocomplete="off">
+                <div class="mb-2">
+                  <label class="form-label form-required" for="title">Title</label>
+                  <input id="title" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label" for="description">Description</label>
+                  <textarea id="description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label" for="assignee">Assignee</label>
+                  <input id="assignee" class="form-control" placeholder="e.g. Alice">
+                </div>
+                <div class="row gx-2">
+                  <div class="col-6 mb-2">
+                    <label class="form-label" for="priority">Priority</label>
+                    <select id="priority" class="form-select">
+                      <option>Low</option>
+                      <option selected>Medium</option>
+                      <option>High</option>
+                    </select>
+                  </div>
+                  <div class="col-6 mb-2">
+                    <label class="form-label" for="dueDate">Due date</label>
+                    <input id="dueDate" type="date" class="form-control">
+                  </div>
+                </div>
+                <div class="d-grid gap-2">
+                  <button class="btn btn-primary" type="submit"><i class="bi bi-plus-circle me-1"></i>Add task</button>
+                  <button type="button" id="clear-storage" class="btn btn-outline-danger">Clear all tasks</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">Board stats</h6>
+              <div class="mb-2 small-muted">Tasks: <span id="total-count">0</span></div>
+              <div class="mb-2">
+                <div class="progress" style="height: 12px;">
+                  <div id="progress-bar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                </div>
+                <small class="d-block mt-1">Completion: <span id="percent-complete">0%</span></small>
+              </div>
+              <div class="mt-2 small-muted">Quick filters</div>
+              <div class="d-flex gap-2 mt-2">
+                <input id="filter-assignee" class="form-control form-control-sm" placeholder="Filter by assignee">
+                <select id="filter-priority" class="form-select form-select-sm" aria-label="Filter priority">
+                  <option value="">All</option>
+                  <option>Low</option>
+                  <option>Medium</option>
+                  <option>High</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Board -->
+        <div class="col-lg-8">
+          <div class="row g-3">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Board</h5>
+                    <small class="text-muted">Drag & drop or use menu to edit</small>
+                  </div>
+                  <div class="row mt-3">
+                    <div class="col-md-4">
+                      <h6 class="small-muted">To Do</h6>
+                      <div id="todo-column" class="board-column column-dropzone p-2 bg-white border"></div>
+                    </div>
+                    <div class="col-md-4">
+                      <h6 class="small-muted">In Progress</h6>
+                      <div id="inprogress-column" class="board-column column-dropzone p-2 bg-white border"></div>
+                    </div>
+                    <div class="col-md-4">
+                      <h6 class="small-muted">Done</h6>
+                      <div id="done-column" class="board-column column-dropzone p-2 bg-white border"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Explanation -->
+            <div class="col-12">
+              <div class="card">
+                <div class="card-body">
+                  <h6>Step-by-step Instructions</h6>
+                  <ol>
+                    <li>Login with your name. Your tasks are saved under your own account in localStorage.</li>
+                    <li>Create tasks with title, description, assignee, priority, and due date.</li>
+                    <li>Drag tasks between columns or edit/delete them.</li>
+                    <li>Filters allow searching by assignee or priority.</li>
+                    <li>Board stats show total tasks and completion %.</li>
+                  </ol>
+                 
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> 
+    </div>
+  </div>
+
+  <!-- Edit modal -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="edit-form">
+          <div class="modal-header">
+            <h5 class="modal-title">Edit task</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="edit-id">
+            <div class="mb-2">
+              <label class="form-label">Title</label>
+              <input id="edit-title" class="form-control" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Description</label>
+              <textarea id="edit-description" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Assignee</label>
+              <input id="edit-assignee" class="form-control">
+            </div>
+            <div class="row gx-2">
+              <div class="col-6 mb-2">
+                <label class="form-label">Priority</label>
+                <select id="edit-priority" class="form-select">
+                  <option>Low</option>
+                  <option>Medium</option>
+                  <option>High</option>
+                </select>
+              </div>
+              <div class="col-6 mb-2">
+                <label class="form-label">Status</label>
+                <select id="edit-status" class="form-select">
+                  <option>To Do</option>
+                  <option>In Progress</option>
+                  <option>Done</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Due date</label>
+              <input id="edit-dueDate" type="date" class="form-control">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Custom JS -->
+  <script src="script.js"></script>
+</body>
+</html>

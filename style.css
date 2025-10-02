@@ -1,0 +1,9 @@
+body { background: #f7f9fb; }
+.board-column { min-height: 250px; }
+.card[data-dragging="true"] { opacity: 0.6; transform: rotate(-1deg); }
+.column-dropzone { transition: background-color .15s ease; }
+.column-dropzone.drag-over { background-color: rgba(13,110,253,0.03); border-radius: .5rem; }
+.small-muted { font-size: .8rem; color: #6c757d; }
+.form-required::after { content: " *"; color: #dc3545; }
+#app-section { display: none; }
+#login-section { display: flex; height: 100vh; align-items: center; justify-content: center; }
